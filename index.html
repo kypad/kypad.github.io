@@ -21,6 +21,448 @@
 
   <!-- External Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Scoped Layout, Download & Organizational Styles -->
+  <style>
+    #keyScreen {
+      flex-direction: column;
+      gap: 16px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-top: max(28px, 4vh);
+      padding-bottom: 32px;
+    }
+
+    .key-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .key-card-head h1 {
+      margin: 0;
+      font-size: clamp(22px, 3.2vw, 27px);
+      line-height: 1.15;
+    }
+
+    .key-card-head .transfer-btn {
+      margin-left: 0;
+      flex-shrink: 0;
+    }
+
+    .download-section {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px 24px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 18px;
+      box-shadow: var(--shadow-medium);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: cardEnter .52s ease;
+    }
+
+    .download-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .download-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.1px;
+    }
+
+    .download-detected-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #c2410c;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .download-detected-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .download-btn {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #e2e5eb;
+      background: #ffffff;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-1px);
+      border-color: #c8cdd6;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    .download-btn.is-highlighted {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--primary), #ff8a00);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(255, 107, 0, 0.24);
+    }
+
+    .download-btn.is-highlighted:hover {
+      background: linear-gradient(135deg, var(--primary-hover), #f57c00);
+      box-shadow: 0 10px 24px rgba(255, 107, 0, 0.30);
+    }
+
+    .download-icon-wrap {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      color: var(--text);
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .download-btn.is-highlighted .download-icon-wrap {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .download-icon-wrap svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .download-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .download-os-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .download-file-hint {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .download-btn.is-highlighted .download-file-hint {
+      color: rgba(255, 255, 255, 0.90);
+    }
+
+    .download-arrow {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      opacity: 0.55;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+
+    .download-btn:hover .download-arrow,
+    .download-btn.is-highlighted .download-arrow {
+      opacity: 0.95;
+      transform: translateY(1px);
+    }
+
+    .download-feedback {
+      display: none;
+      margin-top: 11px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: #9a3412;
+      font-size: 12px;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .download-feedback.visible {
+      display: flex;
+    }
+
+    .download-feedback a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .download-feedback a:hover {
+      text-decoration: underline;
+    }
+
+    .org-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 2px 8px;
+    }
+
+    .org-brand-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .org-dot-mark {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(255, 107, 0, 0.45);
+    }
+
+    .org-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 10px;
+    }
+
+    .org-link-btn {
+      padding: 2px 4px;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+
+    .org-link-btn:hover {
+      color: var(--primary);
+    }
+
+    .org-sep {
+      color: #d1d5db;
+      user-select: none;
+    }
+
+    /* Info Modal for About Us / Terms / Disclaimer */
+    .kypad-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .kypad-modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes modalEnter {
+      from {
+        opacity: 0.94;
+        transform: translateY(6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .kypad-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      max-height: min(82vh, 620px);
+      overflow-y: auto;
+      padding: 28px 28px 24px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+      animation: modalEnter .18s ease;
+    }
+
+    .kypad-modal-card::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-bottom: 16px;
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .kypad-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kypad-modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+    }
+
+    .kypad-modal-close {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f9fafb;
+      color: #4b5563;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .kypad-modal-close:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .kypad-modal-body {
+      color: #4b5563;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .kypad-modal-body p {
+      margin: 0 0 12px;
+    }
+
+    .kypad-modal-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .kypad-modal-body ul {
+      margin: 0 0 12px;
+      padding-left: 18px;
+    }
+
+    .kypad-modal-body li {
+      margin-bottom: 6px;
+    }
+
+    @media (min-width: 1600px) {
+      .download-section,
+      .org-footer {
+        max-width: 490px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #keyScreen {
+        gap: 14px;
+        padding: 20px 18px 26px;
+      }
+
+      .key-card-head h1 {
+        font-size: 23px;
+      }
+
+      .download-section {
+        max-width: 100%;
+        padding: 18px 20px;
+      }
+
+      .org-footer {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .key-card-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .download-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .download-header {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -30,9 +472,9 @@
   ====================================================== -->
   <div id="keyScreen">
     <div class="key-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <h1 style="margin: 0;">Shared Clipboard</h1>
-        <button id="transferButton" class="transfer-btn" onclick="startFileTransfer()">
+      <div class="key-card-head">
+        <h1>Shared Clipboard</h1>
+        <button id="transferButton" class="transfer-btn" type="button" onclick="startFileTransfer()">
           Transfer Files ⚡
         </button>
       </div>
@@ -62,6 +504,70 @@
         Generate a secure random key
       </button>
     </div>
+
+    <!-- DOWNLOAD FOR NATIVE APPS -->
+    <section class="download-section" aria-label="Download Kypad Apps">
+      <div class="download-header">
+        <h2 class="download-title">Download for</h2>
+        <span class="download-detected-pill" id="detectedPlatformHint">Ready for your device</span>
+      </div>
+
+      <div class="download-grid">
+        <button id="downloadAndroidBtn" type="button" class="download-btn" data-platform="android">
+          <span class="download-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
+            </svg>
+          </span>
+          <span class="download-meta">
+            <span class="download-os-name">Android</span>
+            <span class="download-file-hint" id="androidSubLabel">kypad.apk • Mobile</span>
+          </span>
+          <svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <button id="downloadWindowsBtn" type="button" class="download-btn" data-platform="windows">
+          <span class="download-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 5.45L10.94 4.3v7.15H3V5.45zm0 13.1l7.94 1.15v-7.05H3v5.9zm8.85 1.28L21 21v-8.35h-9.15v7.18zm0-15.66v7.28H21V3l-9.15 1.17z"/>
+            </svg>
+          </span>
+          <span class="download-meta">
+            <span class="download-os-name">Windows</span>
+            <span class="download-file-hint" id="windowsSubLabel">kypad.exe • PC</span>
+          </span>
+          <svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="downloadFeedback" class="download-feedback" role="status" aria-live="polite">
+        <span id="downloadFeedbackText">Starting download...</span>
+        <a id="downloadFallbackLink" href="#" target="_blank" rel="noopener noreferrer">Open Mirror ↗</a>
+      </div>
+    </section>
+
+    <!-- ORGANIZATIONAL FOOTER -->
+    <footer class="org-footer">
+      <div class="org-brand-line">
+        <span class="org-dot-mark" aria-hidden="true"></span>
+        <span>Kypad Organization • Cross-Device Sync &amp; QuickDrop</span>
+      </div>
+      <div class="org-links">
+        <button type="button" class="org-link-btn" data-modal="about">About Us</button>
+        <span class="org-sep" aria-hidden="true">•</span>
+        <button type="button" class="org-link-btn" data-modal="terms">Terms &amp; Conditions</button>
+        <span class="org-sep" aria-hidden="true">•</span>
+        <button type="button" class="org-link-btn" data-modal="disclaimer">Disclaimer</button>
+      </div>
+    </footer>
   </div>
 
   <!-- =====================================================
@@ -103,10 +609,206 @@
     </div>
   </div>
 
+  <!-- ORGANIZATIONAL INFO MODAL -->
+  <div id="kypadInfoModal" class="kypad-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kypadModalTitle">
+    <div class="kypad-modal-card">
+      <div class="kypad-modal-head">
+        <h2 id="kypadModalTitle">About Kypad</h2>
+        <button id="kypadModalClose" type="button" class="kypad-modal-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="kypadModalBody" class="kypad-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Modular Encrypted Scripts -->
   <script src="js/vault-payload.js"></script>
   <script src="js/security.js"></script>
   <script src="js/clipboard.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- Platform Detection, App Download & Organizational Modal Controller -->
+  <script>
+    (function () {
+      "use strict";
+
+      const DOWNLOAD_TARGETS = {
+        android: {
+          filename: "kypad.apk",
+          localPath: "final%20app/kypad.apk",
+          driveDirectUrl: "https://drive.usercontent.google.com/download?id=1XzH93k94xtp0PkOCQGiGqf2XQSPjP2hi&export=download&confirm=t",
+          driveViewUrl: "https://drive.google.com/file/d/1XzH93k94xtp0PkOCQGiGqf2XQSPjP2hi/view?usp=sharing"
+        },
+        windows: {
+          filename: "kypad.exe",
+          localPath: "windows/kypad.exe",
+          driveDirectUrl: "https://drive.usercontent.google.com/download?id=14b4nZkQP5iywUAJNlJvm3h59YSyLelke&export=download&confirm=t",
+          driveViewUrl: "https://drive.google.com/file/d/14b4nZkQP5iywUAJNlJvm3h59YSyLelke/view?usp=sharing"
+        }
+      };
+
+      const MODAL_CONTENT = {
+        about: {
+          title: "About Us — Kypad",
+          html: "<p><strong>Kypad</strong> builds fast, lightweight cross-device utilities designed for instant text synchronization and frictionless file sharing without mandatory accounts or sign-ups.</p><ul><li><strong>Shared Clipboard:</strong> Real-time room-key pads synchronized across browsers, mobile phones, and desktop computers over encrypted TLS/WebSocket connections.</li><li><strong>QuickDrop:</strong> Cross-network file transfer combining direct WebRTC peer-to-peer channels with a Cloudflare Edge Relay fallback so transfers work across Wi-Fi, hotspots, and cellular networks.</li><li><strong>Native Apps:</strong> Dedicated <em>kypad.apk</em> (Android with direct system Share integration) and standalone <em>kypad.exe</em> (Windows desktop &amp; laptop) built with the exact same interface and protocol.</li></ul>"
+        },
+        terms: {
+          title: "Terms & Conditions",
+          html: "<p>By accessing or using the Kypad web platform or native Android and Windows applications, you agree to the following terms:</p><ul><li><strong>Room Key Confidentiality:</strong> Anyone who knows a Shared Clipboard room key or QuickDrop room code can read or write to that active session. Use the built-in 22-character random key generator for sensitive notes.</li><li><strong>Acceptable Use:</strong> You are solely responsible for text and files transmitted using Kypad and agree not to distribute unlawful, infringing, or malicious content.</li><li><strong>Service Availability:</strong> Kypad tools are provided on an \"as-is\" and \"as-available\" basis without guaranteed uptime or permanent retention.</li></ul>"
+        },
+        disclaimer: {
+          title: "Disclaimer",
+          html: "<p><strong>Ephemeral Transfer &amp; No Server-Side File Storage:</strong> QuickDrop transfers files directly between connected peers or via transient encrypted relay memory without storing user files on Kypad servers.</p><p><strong>User Responsibility:</strong> Kypad is not responsible for data exposure caused by weak, guessable, or publicly shared room keys, nor for interruptions caused by third-party network firewalls.</p><p><strong>Official Downloads:</strong> Only download <em>kypad.apk</em> and <em>kypad.exe</em> directly from official Kypad links provided on this page.</p>"
+        }
+      };
+
+      const localReady = { android: false, windows: false };
+      const androidBtn = document.getElementById("downloadAndroidBtn");
+      const windowsBtn = document.getElementById("downloadWindowsBtn");
+      const androidSub = document.getElementById("androidSubLabel");
+      const windowsSub = document.getElementById("windowsSubLabel");
+      const platformHint = document.getElementById("detectedPlatformHint");
+      const feedbackBox = document.getElementById("downloadFeedback");
+      const feedbackText = document.getElementById("downloadFeedbackText");
+      const fallbackLink = document.getElementById("downloadFallbackLink");
+
+      const modal = document.getElementById("kypadInfoModal");
+      const modalTitle = document.getElementById("kypadModalTitle");
+      const modalBody = document.getElementById("kypadModalBody");
+      const modalClose = document.getElementById("kypadModalClose");
+
+      function detectPlatform() {
+        const uaDataPlatform = (navigator.userAgentData && navigator.userAgentData.platform ? navigator.userAgentData.platform : "").toLowerCase();
+        const ua = (navigator.userAgent || "").toLowerCase();
+        const navPlatform = (navigator.platform || "").toLowerCase();
+
+        if (uaDataPlatform.indexOf("android") !== -1 || ua.indexOf("android") !== -1) {
+          return "android";
+        }
+        if (uaDataPlatform.indexOf("win") !== -1 || ua.indexOf("windows") !== -1 || navPlatform.indexOf("win") !== -1) {
+          return "windows";
+        }
+        if (window.innerWidth <= 768 && (navigator.maxTouchPoints > 0 || /mobile|tablet/i.test(ua))) {
+          return "android";
+        }
+        return "windows";
+      }
+
+      function applyPlatformHighlight() {
+        const detected = detectPlatform();
+        if (androidBtn) {
+          androidBtn.classList.toggle("is-highlighted", detected === "android");
+        }
+        if (windowsBtn) {
+          windowsBtn.classList.toggle("is-highlighted", detected === "windows");
+        }
+        if (androidSub) {
+          androidSub.textContent = detected === "android" ? "kypad.apk • Mobile app" : "kypad.apk • Mobile";
+        }
+        if (windowsSub) {
+          windowsSub.textContent = detected === "windows" ? "kypad.exe • For PC" : "kypad.exe • PC";
+        }
+        if (platformHint) {
+          platformHint.textContent = detected === "android" ? "Android detected" : "Windows detected";
+        }
+      }
+
+      async function probeLocalBinaries() {
+        if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+          return;
+        }
+        await Promise.all(["android", "windows"].map(async (key) => {
+          try {
+            const resp = await fetch(DOWNLOAD_TARGETS[key].localPath, { method: "HEAD", cache: "no-store" });
+            if (resp.ok) {
+              localReady[key] = true;
+            }
+          } catch (_) {
+            localReady[key] = false;
+          }
+        }));
+      }
+
+      function triggerDownload(platform) {
+        const cfg = DOWNLOAD_TARGETS[platform];
+        if (!cfg) return;
+
+        if (fallbackLink) {
+          fallbackLink.href = cfg.driveViewUrl;
+        }
+        if (feedbackText && feedbackBox) {
+          feedbackText.textContent = "Downloading " + cfg.filename + "...";
+          feedbackBox.classList.add("visible");
+        }
+
+        const anchor = document.createElement("a");
+        if (localReady[platform]) {
+          anchor.href = cfg.localPath;
+          anchor.download = cfg.filename;
+        } else {
+          anchor.href = cfg.driveDirectUrl;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+        }
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+      }
+
+      function openModal(type) {
+        const data = MODAL_CONTENT[type];
+        if (!data || !modal || !modalTitle || !modalBody) return;
+        modalTitle.textContent = data.title;
+        modalBody.innerHTML = data.html;
+        modal.classList.add("open");
+        if (modalClose) modalClose.focus();
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.remove("open");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        applyPlatformHighlight();
+        probeLocalBinaries();
+        window.addEventListener("resize", applyPlatformHighlight);
+
+        if (androidBtn) {
+          androidBtn.addEventListener("click", () => triggerDownload("android"));
+        }
+        if (windowsBtn) {
+          windowsBtn.addEventListener("click", () => triggerDownload("windows"));
+        }
+
+        document.querySelectorAll("[data-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => openModal(btn.getAttribute("data-modal")));
+        });
+
+        if (modalClose) {
+          modalClose.addEventListener("click", closeModal);
+        }
+        if (modal) {
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || e.isComposing) return;
+          if (modal && modal.classList.contains("open")) {
+            e.preventDefault();
+            closeModal();
+            return;
+          }
+          const padScreen = document.getElementById("padScreen");
+          const backBtn = document.getElementById("backButton");
+          if (padScreen && backBtn && window.getComputedStyle(padScreen).display !== "none") {
+            e.preventDefault();
+            backBtn.click();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
